@@ -1,4 +1,5 @@
 # GrievanceIQ
+**Live demo:** [Open GrievanceIQ](https://6wag5dkm375cmcevzvmf9h.streamlit.app/)
 
 GrievanceIQ is a beginner-friendly, local-first grievance intelligence application built with Streamlit, SQLite, pandas, scikit-learn, and Plotly.
 
