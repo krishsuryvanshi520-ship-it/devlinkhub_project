@@ -8,7 +8,7 @@ from ai_engine import (
     find_similar_complaints,
 )
 from database import fetch_all, get_connection, initialize_database, insert_complaint
-from sample_data import generate_demo_data
+from sample_data import build_synthetic_submission, generate_demo_data
 
 
 class GrievanceIQTests(unittest.TestCase):
@@ -85,6 +85,20 @@ class GrievanceIQTests(unittest.TestCase):
         actions = fetch_all("SELECT * FROM corrective_actions", db_path=self.db_path)
         self.assertEqual(len(actions), 1)
         self.assertEqual(actions[0]["status"], "Planned")
+
+    def test_public_demo_submission_requires_synthetic_confirmation_and_stores_no_contact(self):
+        analysis = {"category": "IT and Network", "priority": "Medium"}
+        arguments = (
+            "DEMO-001", "Wi-Fi issue", "Wi-Fi is unavailable in a demo classroom",
+            "IT and Network", "Block A", "2026-12-01", analysis,
+        )
+        with self.assertRaises(ValueError):
+            build_synthetic_submission(*arguments, confirmed_synthetic=False)
+
+        record = build_synthetic_submission(*arguments, confirmed_synthetic=True)
+        self.assertEqual(record["is_synthetic"], 1)
+        self.assertIsNone(record["contact"])
+        self.assertIsNone(record["attachment"])
 
 
 if __name__ == "__main__":

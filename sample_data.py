@@ -3,6 +3,38 @@ import random
 from database import initialize_database, insert_complaint
 
 
+def build_synthetic_submission(
+    complaint_id,
+    title,
+    description,
+    department,
+    location,
+    complaint_date,
+    analysis,
+    confirmed_synthetic,
+):
+    if not confirmed_synthetic:
+        raise ValueError("Confirm that the submission contains fictional demo data.")
+
+    now = datetime.now().isoformat(timespec="seconds")
+    return {
+        "id": complaint_id,
+        "title": title,
+        "description": description,
+        "department": department,
+        "location": location,
+        "complaint_date": complaint_date,
+        "status": "Open",
+        "priority": analysis["priority"],
+        "category": analysis["category"],
+        "contact": None,
+        "attachment": None,
+        "created_at": now,
+        "updated_at": now,
+        "is_synthetic": 1,
+    }
+
+
 SCENARIOS = [
     ("IT and Network", "Wi-Fi is unavailable in the main academic building", "Students cannot connect to Wi-Fi in Block A and lectures are repeatedly interrupted.", "Block A"),
     ("IT and Network", "Internet speed is extremely slow", "The internet connection is slow and online portal requests time out in Block B.", "Block B"),

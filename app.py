@@ -14,7 +14,7 @@ from ai_engine import (
     find_similar_complaints,
 )
 from database import DB_PATH, fetch_all, initialize_database, insert_complaint
-from sample_data import reset_demo
+from sample_data import build_synthetic_submission, reset_demo
 
 
 st.set_page_config(
@@ -150,6 +150,7 @@ def apply_filters(df, prefix="global"):
 with st.sidebar:
     st.markdown('<div class="brand">GrievanceIQ</div>', unsafe_allow_html=True)
     st.markdown('<div class="tagline">From Complaints to Causes. From Causes to Prevention.</div>', unsafe_allow_html=True)
+    st.warning("Public demo: use fictional details only. Submissions are visible to visitors.")
     page = st.radio(
         "Navigation",
         [
@@ -204,35 +205,38 @@ if page == "Overview Dashboard":
 
 
 elif page == "Submit Complaint":
-    st.markdown('<div class="hero"><h2>Submit a complaint</h2><p>Provide enough detail for accurate classification and duplicate detection.</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero"><h2>Submit a demo complaint</h2><p>Use fictional details only. Do not enter real names, contact information, or confidential material.</p></div>', unsafe_allow_html=True)
     with st.form("complaint_form", clear_on_submit=False):
         c1, c2 = st.columns(2)
         title = c1.text_input("Complaint title")
         department = c2.selectbox("Department", [r["name"] for r in fetch_all("SELECT name FROM departments ORDER BY name")])
         description = st.text_area("Detailed description", height=130)
-        c3, c4, c5 = st.columns(3)
+        c3, c4 = st.columns(2)
         location = c3.text_input("Location / Branch / Building")
         complaint_date = c4.date_input("Complaint date", date.today())
-        contact = c5.text_input("Contact information (optional)")
-        attachment = st.file_uploader("Optional attachment", type=["pdf", "png", "jpg", "jpeg", "txt"])
+        synthetic_confirmation = st.checkbox(
+            "I confirm this is fictional demo data and contains no personal or confidential information."
+        )
         submitted = st.form_submit_button("Submit complaint", type="primary")
 
     if submitted:
         if not title.strip() or not description.strip() or not location.strip():
             st.error("Please complete the title, description, and location fields.")
+        elif not synthetic_confirmation:
+            st.error("Confirm that this is fictional demo data before submitting.")
         else:
             analysis = classify_complaint(title, description)
             complaint_id = f"GQI-{uuid.uuid4().hex[:8].upper()}"
-            now = datetime.now().isoformat(timespec="seconds")
-            record = {
-                "id": complaint_id, "title": title, "description": description,
-                "department": department, "location": location,
-                "complaint_date": complaint_date.isoformat(), "status": "Open",
-                "priority": analysis["priority"], "category": analysis["category"],
-                "contact": contact or None,
-                "attachment": attachment.name if attachment else None,
-                "created_at": now, "updated_at": now, "is_synthetic": 0,
-            }
+            record = build_synthetic_submission(
+                complaint_id,
+                title.strip(),
+                description.strip(),
+                department,
+                location.strip(),
+                complaint_date.isoformat(),
+                analysis,
+                synthetic_confirmation,
+            )
             try:
                 insert_complaint(record)
                 from database import get_connection

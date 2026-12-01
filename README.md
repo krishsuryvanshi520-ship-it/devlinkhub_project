@@ -17,6 +17,10 @@ GrievanceIQ is a beginner-friendly, local-first grievance intelligence applicati
 
 Important: similarity results are possible matches, not confirmed duplicates. Root causes remain hypotheses until an administrator verifies them. Post-action changes are observations, not proven causation.
 
+## Public demo privacy
+
+The public demo is for fictional examples only. New submissions require confirmation that they contain no real personal or confidential information. Contact details and attachments are not collected. Complaint records are visible to visitors, and the SQLite database on Community Cloud is not durable storage; do not use this deployment for real grievance handling.
+
 ## Setup
 
 ```bash
